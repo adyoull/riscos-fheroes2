@@ -566,10 +566,10 @@ index 0000000..7e0641d
 +
 +#endif
 diff --git a/src/engine/screen.cpp b/src/engine/screen.cpp
-index 023f0bc..4ab5189 100644
+index 11ff7af..b0eb0d8 100644
 --- a/src/engine/screen.cpp
 +++ b/src/engine/screen.cpp
-@@ -59,6 +59,14 @@
+@@ -61,6 +61,14 @@
  #include <vita2d.h>
  #endif
  
@@ -584,7 +584,7 @@ index 023f0bc..4ab5189 100644
  #include "image_palette.h"
  #include "logging.h"
  #include "math_tools.h"
-@@ -1388,7 +1396,8 @@ namespace
+@@ -1413,7 +1421,8 @@ namespace
  
              _riscosColorIds = colorIds;
              generatePalette( colorIds, _riscosSurface );
@@ -594,7 +594,7 @@ index 023f0bc..4ab5189 100644
              return;
  #endif
              if ( _surface == nullptr || colorIds.size() != 256 )
-@@ -1472,11 +1481,20 @@ namespace
+@@ -1497,11 +1506,20 @@ namespace
          fheroes2::Size _riscosGameSize;
          fheroes2::Size _riscosSurfaceSize;
          SDL_Rect _riscosDest{ 0, 0, 0, 0 };
@@ -618,7 +618,7 @@ index 023f0bc..4ab5189 100644
  
          bool _riscosAttachSurface()
          {
-@@ -1486,7 +1504,7 @@ namespace
+@@ -1511,7 +1529,7 @@ namespace
                  return false;
              }
  
@@ -627,7 +627,7 @@ index 023f0bc..4ab5189 100644
                  ERROR_LOG( "Unsupported window surface: " << SDL_GetPixelFormatName( surface->format->format ) << ", " << surface->w << " x " << surface->h )
                  return false;
              }
-@@ -1525,27 +1543,20 @@ namespace
+@@ -1550,27 +1568,20 @@ namespace
              _riscosDest.x = static_cast<int>( ( sw - _riscosDest.w ) / 2 );
              _riscosDest.y = static_cast<int>( ( sh - _riscosDest.h ) / 2 );
  
@@ -662,7 +662,7 @@ index 023f0bc..4ab5189 100644
          void _riscosRender( const fheroes2::Display & display, const fheroes2::Rect & roi )
          {
              if ( _window == nullptr || _riscosSurface == nullptr || display.empty() ) {
-@@ -1564,81 +1575,85 @@ namespace
+@@ -1589,81 +1600,85 @@ namespace
                  }
              }
  
@@ -800,7 +800,7 @@ index 023f0bc..4ab5189 100644
          }
  
          int32_t _riscosToGameX( const int32_t x ) const
-@@ -1850,6 +1865,19 @@ namespace fheroes2
+@@ -1875,6 +1890,19 @@ namespace fheroes2
  
      void Display::_renderFrame( const Rect & roi ) const
      {

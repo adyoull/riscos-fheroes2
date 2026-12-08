@@ -1,7 +1,7 @@
 #!/bin/bash
 # Download what the build needs into $DL, unless it's already there, and
 # check everything against build/SHA256SUMS.txt:
-#   fheroes2 1.1.17 (GitHub's archive of the tag), SDL2_mixer 2.6.3, the
+#   fheroes2 (GitHub's archive of the tag), SDL2_mixer 2.6.3, the
 #   riscos-softmidi source and release zip, and the riscos-mesa devkit that
 #   .riscos-deps names (only if $DEVKIT isn't that devkit already).
 # Then unpacks that devkit into $DEVKIT.

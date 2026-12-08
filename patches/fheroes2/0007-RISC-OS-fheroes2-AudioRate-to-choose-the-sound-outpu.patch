@@ -13,7 +13,7 @@ keeps about the same length in time.
  1 file changed, 15 insertions(+)
 
 diff --git a/src/engine/audio.cpp b/src/engine/audio.cpp
-index be9cd7c..9018128 100644
+index 7a3393b..ec12f8c 100644
 --- a/src/engine/audio.cpp
 +++ b/src/engine/audio.cpp
 @@ -24,6 +24,7 @@

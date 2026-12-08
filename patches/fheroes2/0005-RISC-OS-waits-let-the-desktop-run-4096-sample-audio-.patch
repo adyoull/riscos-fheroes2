@@ -16,7 +16,7 @@ Subject: [PATCH] RISC OS: waits let the desktop run; 4096-sample audio buffer
  2 files changed, 26 insertions(+)
 
 diff --git a/src/engine/audio.cpp b/src/engine/audio.cpp
-index 941842f..be9cd7c 100644
+index 01b3cf8..7a3393b 100644
 --- a/src/engine/audio.cpp
 +++ b/src/engine/audio.cpp
 @@ -80,6 +80,10 @@ namespace

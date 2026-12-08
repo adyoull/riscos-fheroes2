@@ -19,7 +19,7 @@ last mixed (Mix_SetPostMix), and the heap size. Only with a log.
  6 files changed, 113 insertions(+)
 
 diff --git a/src/engine/audio.cpp b/src/engine/audio.cpp
-index fbfd288..0cb14d3 100644
+index 30282ec..f84d1ec 100644
 --- a/src/engine/audio.cpp
 +++ b/src/engine/audio.cpp
 @@ -686,6 +686,13 @@ void Audio::Init()
@@ -37,10 +37,10 @@ index fbfd288..0cb14d3 100644
      uint16_t format = 0;
      int channels = 0;
 diff --git a/src/engine/localevent.cpp b/src/engine/localevent.cpp
-index 24021f8..6aab2b4 100644
+index 90dc51e..07f5647 100644
 --- a/src/engine/localevent.cpp
 +++ b/src/engine/localevent.cpp
-@@ -427,6 +427,7 @@ namespace EventProcessing
+@@ -428,6 +428,7 @@ namespace EventProcessing
          static void sleep( const uint32_t milliseconds )
          {
  #if defined( __riscos__ )
@@ -209,10 +209,10 @@ index ea966bb..b687e74 100644
          class Step
          {
 diff --git a/src/engine/screen.cpp b/src/engine/screen.cpp
-index 2b2485f..a23099d 100644
+index 6cfb956..49a0b7e 100644
 --- a/src/engine/screen.cpp
 +++ b/src/engine/screen.cpp
-@@ -1592,6 +1592,7 @@ namespace
+@@ -1617,6 +1617,7 @@ namespace
                  _riscosLastFullFrame = SDL_GetTicks();
              }
  

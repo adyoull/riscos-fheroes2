@@ -3,11 +3,11 @@
 #
 # Everything can be overridden from the environment before sourcing.
 #   RISCOS_TOOLCHAIN  riscos-crossdev's toolchain (GCCSDK GCC 10.2, UnixLib
-#                     5.0.3.3, static). Set in the riscos-crossdev container
+#                     5.0.3.12, static). Set in the riscos-crossdev container
 #                     image; otherwise build/prepare-toolchain.sh unpacks the
 #                     toolchain tarball into $GCCSDK_ENV
 #   GCCSDK_ENV        the toolchain used (default $RISCOS_TOOLCHAIN, else
-#                     /opt/rx/riscos-crossdev-toolchain-1.4-x86_64-linux)
+#                     /opt/rx/riscos-crossdev-toolchain-<crossdev version>-x86_64-linux)
 #   RISCOS_DEVKIT     a riscos-mesa devkit (SDL2 with the RISC OS driver, zlib),
 #                     used only if it is the version .riscos-deps names (the
 #                     image's can be older); otherwise the one fetched into
@@ -25,13 +25,17 @@ RFH_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 riscos_dep() {
   awk -v n="$1" '$1 == n || $1 == "adyoull/" n {sub(/^v/, "", $2); print $2}' "$RFH_ROOT/.riscos-deps"
 }
+CROSSDEV_VERSION=$(riscos_dep riscos-crossdev)
 MESA_VERSION=$(riscos_dep riscos-mesa)
 SOFTMIDI_VERSION=$(riscos_dep riscos-softmidi)
-[ -n "$MESA_VERSION" ] && [ -n "$SOFTMIDI_VERSION" ] || { echo "env.sh: .riscos-deps needs riscos-mesa and riscos-softmidi lines" >&2; return 1 2>/dev/null || exit 1; }
+[ -n "$CROSSDEV_VERSION" ] && [ -n "$MESA_VERSION" ] && [ -n "$SOFTMIDI_VERSION" ] || { echo "env.sh: .riscos-deps needs riscos-crossdev, riscos-mesa and riscos-softmidi lines" >&2; return 1 2>/dev/null || exit 1; }
 
 : "${RISCOS_TOOLCHAIN:=}"
-: "${GCCSDK_ENV:=${RISCOS_TOOLCHAIN:-/opt/rx/riscos-crossdev-toolchain-1.4-x86_64-linux}}"
-TOOLCHAIN_TARBALL=riscos-crossdev-toolchain-1.4-x86_64-linux.tar.xz
+# Outside the image: riscos-crossdev's prebuilt toolchain of the release
+# .riscos-deps names (its tarball's sha256 is in build/SHA256SUMS.txt).
+TOOLCHAIN_TARBALL=riscos-crossdev-toolchain-$CROSSDEV_VERSION-x86_64-linux.tar.xz
+TOOLCHAIN_URL=https://github.com/adyoull/riscos-crossdev/releases/download/v$CROSSDEV_VERSION/$TOOLCHAIN_TARBALL
+: "${GCCSDK_ENV:=${RISCOS_TOOLCHAIN:-/opt/rx/riscos-crossdev-toolchain-$CROSSDEV_VERSION-x86_64-linux}}"
 : "${DL:=$RFH_ROOT/dl}"
 : "${SRC:=$RFH_ROOT/src}"
 : "${STAGE:=$RFH_ROOT/stage}"
@@ -56,8 +60,8 @@ SOFTMIDI_ZIP=SoftMIDI-$SOFTMIDI_VERSION.zip
 # TimGM6mb 1.3 (6 MB, GPL 2), the SoundFont in that zip.
 TIMGM6MB_SHA256=c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854
 
-FHEROES2_VERSION=1.1.17
-RISCOS_REL=riscos12test
+FHEROES2_VERSION=1.1.18
+RISCOS_REL=riscos13test
 MIXER_VERSION=2.6.3
 
 TARGET=arm-riscos-gnueabihf

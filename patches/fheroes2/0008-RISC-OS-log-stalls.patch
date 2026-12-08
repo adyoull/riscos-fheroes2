@@ -30,7 +30,7 @@ which is also added to the drawing times logged every 10 seconds.
  9 files changed, 287 insertions(+), 1 deletion(-)
 
 diff --git a/src/engine/audio.cpp b/src/engine/audio.cpp
-index 9018128..fbfd288 100644
+index ec12f8c..30282ec 100644
 --- a/src/engine/audio.cpp
 +++ b/src/engine/audio.cpp
 @@ -63,6 +63,10 @@
@@ -56,7 +56,7 @@ index 9018128..fbfd288 100644
  
          const std::shared_ptr<MusicInfo> track = musicTrackManager.getTrackFromMusicDB( musicUID );
 diff --git a/src/engine/localevent.cpp b/src/engine/localevent.cpp
-index 11d4aa3..24021f8 100644
+index 145ca33..90dc51e 100644
 --- a/src/engine/localevent.cpp
 +++ b/src/engine/localevent.cpp
 @@ -22,6 +22,9 @@
@@ -69,7 +69,7 @@ index 11d4aa3..24021f8 100644
  
  #include <cassert>
  #include <cmath>
-@@ -423,7 +426,13 @@ namespace EventProcessing
+@@ -424,7 +427,13 @@ namespace EventProcessing
  
          static void sleep( const uint32_t milliseconds )
          {
@@ -83,7 +83,7 @@ index 11d4aa3..24021f8 100644
          }
  
          bool handleEvents( LocalEvent & eventHandler, const bool allowExit, bool & updateDisplay )
-@@ -1255,9 +1264,18 @@ bool LocalEvent::HandleEvents( const bool sleepAfterEventProcessing /* = true */
+@@ -1262,9 +1271,18 @@ bool LocalEvent::HandleEvents( const bool sleepAfterEventProcessing /* = true */
  
      bool isDisplayRefreshRequired = false;
  
@@ -374,10 +374,10 @@ index 04c9327..ea966bb 100644
  }
  #endif
 diff --git a/src/engine/screen.cpp b/src/engine/screen.cpp
-index 4ab5189..2b2485f 100644
+index b0eb0d8..6cfb956 100644
 --- a/src/engine/screen.cpp
 +++ b/src/engine/screen.cpp
-@@ -65,6 +65,7 @@
+@@ -67,6 +67,7 @@
  #include <SDL_timer.h>
  
  #include "riscos_present.h"
@@ -385,7 +385,7 @@ index 4ab5189..2b2485f 100644
  #endif
  
  #include "image_palette.h"
-@@ -1647,7 +1648,8 @@ namespace
+@@ -1672,7 +1673,8 @@ namespace
                                      << " palette); convert " << ms( _riscosConvertTicks ) / frames << " ms/frame, plot " << ms( _riscosPlotTicks ) / frames
                                      << " ms/frame (max " << ms( _riscosPlotMaxTicks ) << "); " << ms( _riscosConvertTicks + _riscosPlotTicks ) / seconds / 10.0
                                      << "% of the time; per frame " << s.pixelsConverted / count << " pixels converted, " << s.pixelsPlotted / count
@@ -469,10 +469,10 @@ index 78d3daf..a1ec418 100644
  }
  
 diff --git a/src/fheroes2/world/world.cpp b/src/fheroes2/world/world.cpp
-index d47b625..72db626 100644
+index 6e83664..52673dd 100644
 --- a/src/fheroes2/world/world.cpp
 +++ b/src/fheroes2/world/world.cpp
-@@ -65,6 +65,10 @@
+@@ -66,6 +66,10 @@
  #include "week.h"
  #include "world_object_uid.h"
  
@@ -483,7 +483,7 @@ index d47b625..72db626 100644
  namespace
  {
      bool isTileBlockedForSettingMonster( const int32_t tileId, const int32_t radius, const std::set<int32_t> & excludeTiles )
-@@ -423,6 +427,9 @@ const Week & World::GetWeekType() const
+@@ -424,6 +428,9 @@ const Week & World::GetWeekType() const
  
  void World::NewDay()
  {

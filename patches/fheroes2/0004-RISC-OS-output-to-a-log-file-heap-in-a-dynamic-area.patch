@@ -121,20 +121,20 @@ index 0000000..04c9327
 +}
 +#endif
 diff --git a/src/fheroes2/game/fheroes2.cpp b/src/fheroes2/game/fheroes2.cpp
-index 393ad06..77ca6e2 100644
+index ce25e88..1aa6380 100644
 --- a/src/fheroes2/game/fheroes2.cpp
 +++ b/src/fheroes2/game/fheroes2.cpp
-@@ -68,6 +68,9 @@
- #include "game_logo.h"
- #include "game_video.h"
- #include "game_video_type.h"
+@@ -51,6 +51,9 @@
+ #include "game.h"
+ #include "game_init.h"
+ #include "game_invalid_assets.h"
 +#if defined( __riscos__ )
 +#include "riscos.h"
 +#endif
- #include "h2d.h"
- #include "icn.h"
- #include "image.h"
-@@ -294,6 +297,10 @@ int main( int argc, char ** argv )
+ #include "logging.h"
+ 
+ int main( int argc, char ** argv )
+@@ -64,6 +67,10 @@ int main( int argc, char ** argv )
      (void)argc;
  #endif
  
@@ -143,5 +143,5 @@ index 393ad06..77ca6e2 100644
 +#endif
 +
      try {
-         const fheroes2::HardwareInitializer hardwareInitializer;
-         Logging::InitLog();
+         auto hardwareComponent = Game::createHardwareComponent();
+ 

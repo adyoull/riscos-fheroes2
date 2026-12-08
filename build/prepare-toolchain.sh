@@ -3,8 +3,8 @@
 #
 # In the riscos-crossdev container image (RISCOS_TOOLCHAIN set), the
 # toolchain is the image's and nothing is done to it. Outside the image:
-#   1. unpack riscos-crossdev's prebuilt toolchain ($TOOLCHAIN_TARBALL in
-#      $DL, checked) into $GCCSDK_ENV;
+#   1. unpack riscos-crossdev's prebuilt toolchain ($TOOLCHAIN_TARBALL,
+#      downloaded into $DL if it isn't there, checked) into $GCCSDK_ENV;
 #   2. delete libtool .la files: they hold the build machine's absolute
 #      paths, which break libtool links once the toolchain has moved;
 #   3. delete any shared libraries (static only), except libgcc_s, which
@@ -19,6 +19,12 @@ set -e
 if [ -n "$RISCOS_TOOLCHAIN" ] && [ "$GCCSDK_ENV" = "$RISCOS_TOOLCHAIN" ]; then
   echo "toolchain: $RISCOS_TOOLCHAIN (riscos-crossdev image)"
 else
+  if [ ! -f "$DL/$TOOLCHAIN_TARBALL" ]; then
+    echo "fetching $TOOLCHAIN_TARBALL"
+    mkdir -p "$DL"
+    curl -fsSL --retry 3 -o "$DL/$TOOLCHAIN_TARBALL.part" "$TOOLCHAIN_URL"
+    mv "$DL/$TOOLCHAIN_TARBALL.part" "$DL/$TOOLCHAIN_TARBALL"
+  fi
   check_sha "$DL/$TOOLCHAIN_TARBALL"
   parent=$(dirname "$GCCSDK_ENV")
   mkdir -p "$parent"

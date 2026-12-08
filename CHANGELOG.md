@@ -1,5 +1,30 @@
 # riscos-fheroes2 changes
 
+## 1.1.18-riscos13test
+
+- **fheroes2 1.1.18** (was 1.1.17): new bundled maps, HP bars for
+  monsters in battle, AI improvements, a reworked High Scores dialog and
+  more (`docs.Changes`). The nine RISC OS patches are carried over:
+  - 0003: upstream now forces the software cursor through a new call;
+    the RISC OS port still always draws its own cursor. Upstream also now
+    makes the 32-bit palette only for four pixel formats; on RISC OS every
+    colour is mapped with SDL again, whatever the screen mode's format.
+  - 0004: upstream moved the start-up code out of `fheroes2.cpp`; the
+    output redirection still comes first in `main`.
+  - The rest applied unchanged.
+- **riscos-crossdev 1.14** (was 1.8.2): toolchain 1.14 with UnixLib
+  5.0.3.12 (thread-local data really per thread, `memcpy`/`setjmp` on a
+  fresh stack page, thread and timed-wait fixes, faster string functions)
+  and PThreadTicker 0.04. `!Run` now asks for PThreadTicker 0.03 or later.
+- **riscos-mesa devkit 20.3.5-27** (was 20.3.5-17), from the daily
+  dependency pull request.
+- Build: the toolchain tarball outside the image is now the one of the
+  riscos-crossdev release in `.riscos-deps` (`prepare-toolchain.sh`
+  downloads it), and `ci/riscos-deps-hook.sh` moves its checksum with that
+  release. `python3-pil` is no longer in the workflows' `PACKAGES` (the
+  image has it).
+- Settings and saves stay in `<Choices$Write>.fheroes2`.
+
 ## 1.1.17-riscos12test
 
 Built on GitHub, with a pull request whenever something it's built with

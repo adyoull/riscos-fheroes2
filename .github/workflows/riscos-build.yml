@@ -22,8 +22,8 @@ env:
   # then the host test of the present path (ASan/UBSan)
   BUILD: build/prepare-toolchain.sh && build/build-deps.sh && build/build-fheroes2.sh unpack && build/package.sh && tests/present/run.sh
   ARTIFACTS: dist/*.zip
-  # msgfmt for the translations; PIL for the icon sprites
-  PACKAGES: "gettext python3-pil"
+  # msgfmt for the translations (the image has PIL for the icon sprites)
+  PACKAGES: "gettext"
 
 jobs:
   pin:

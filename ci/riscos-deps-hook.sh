@@ -8,8 +8,8 @@
 #   riscos-mesa      the devkit, riscos-mesa-devkit-<version>.tgz
 #   riscos-softmidi  its source (GitHub's archive of the tag) and its release
 #                    zip SoftMIDI-<version>.zip (the TimGM6mb SoundFont)
-#   riscos-crossdev  nothing (the workflows' image, and so the toolchain,
-#                    follows .riscos-deps)
+#   riscos-crossdev  its prebuilt toolchain tarball, for builds outside the
+#                    image (the workflows' image follows .riscos-deps)
 set -eu
 name=${1#adyoull/} old=${2#v} new=${3#v}
 sums=build/SHA256SUMS.txt
@@ -30,6 +30,10 @@ case $name in
 riscos-mesa)
   move "riscos-mesa-devkit-$old.tgz" "riscos-mesa-devkit-$new.tgz" \
     "https://github.com/adyoull/riscos-mesa/releases/download/v$new/riscos-mesa-devkit-$new.tgz"
+  ;;
+riscos-crossdev)
+  move "riscos-crossdev-toolchain-$old-x86_64-linux.tar.xz" "riscos-crossdev-toolchain-$new-x86_64-linux.tar.xz" \
+    "https://github.com/adyoull/riscos-crossdev/releases/download/v$new/riscos-crossdev-toolchain-$new-x86_64-linux.tar.xz"
   ;;
 riscos-softmidi)
   move "riscos-softmidi-$old.tar.gz" "riscos-softmidi-$new.tar.gz" \

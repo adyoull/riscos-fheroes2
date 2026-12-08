@@ -1,6 +1,6 @@
 # riscos-fheroes2
 
-A port of [fheroes2](https://github.com/ihhub/fheroes2) 1.1.17, the free
+A port of [fheroes2](https://github.com/ihhub/fheroes2) 1.1.18, the free
 re-creation of the Heroes of Might and Magic II engine, to RISC OS 5
 (tested on the Raspberry Pi 4).
 
@@ -10,18 +10,18 @@ the application's `!Help`.
 ## How it's built
 
 - **Toolchain:** [riscos-crossdev](https://github.com/adyoull/riscos-crossdev)
-  1.8.2 (GCCSDK GCC 10.2, UnixLib 5.0.3.3, PThreadTicker 0.03; static
+  1.14 (GCCSDK GCC 10.2, UnixLib 5.0.3.12, PThreadTicker 0.04; static
   only). The versions are in `.riscos-deps`; GitHub builds every push in
   riscos-crossdev's container image, and opens a pull request when one of
   them makes a release (see BUILDING.md).
-- **SDL2:** the riscos-mesa devkit 20.3.5-17 (SDL 2.26 with the RISC OS video
+- **SDL2:** the riscos-mesa devkit 20.3.5-27 (SDL 2.26 with the RISC OS video
   and SharedSoundBuffer sound drivers), used as it is.
 - **SDL2_mixer 2.6.3**: WAV; Ogg Vorbis, MP3 and FLAC with its bundled
   decoders (stb_vorbis, dr_mp3, dr_flac); and MIDI through a new decoder
   that plays it with [riscos-softmidi](https://github.com/adyoull/riscos-softmidi)
   0.5.0's midisynth library (`patches/sdl2_mixer`; 0002 renames SDL_mixer's stb_vorbis so it
   doesn't clash with midisynth's).
-- **fheroes2 1.1.17** with the patches in `patches/fheroes2` (see `series`):
+- **fheroes2 1.1.18** with the patches in `patches/fheroes2` (see `series`):
 
   | Patch | What |
   |---|---|

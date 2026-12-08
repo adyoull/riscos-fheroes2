@@ -5,7 +5,7 @@ set -e -o pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 TREE=${1:-${FH2_TREE:-$ROOT/work/fheroes2}}
-[ -f "$TREE/src/engine/riscos_present.h" ] || TREE=$ROOT/src/fheroes2-1.1.17
+[ -f "$TREE/src/engine/riscos_present.h" ] || TREE=$ROOT/src/fheroes2-1.1.18
 OUT=${OUT:-$(mktemp -d)}
 CXX=${HOST_CXX:-g++}
 $CXX -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined,alignment -fno-sanitize-recover=all \

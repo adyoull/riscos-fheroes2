@@ -15,8 +15,8 @@ IconSprites <fheroes2$Dir>.!Sprites
 | --- Threads ----------------------------------------------------------
 | The game uses threads (UnixLib). PThreadTicker keeps them running while
 | the game waits for the desktop. Loaded from !System if there, else ours.
-RMEnsure PThreadTicker 0.01 IfThere System:Modules.PThrTicker Then RMLoad System:Modules.PThrTicker
-RMEnsure PThreadTicker 0.01 RMLoad <fheroes2$Dir>.PThrTicker
+RMEnsure PThreadTicker 0.03 IfThere System:Modules.PThrTicker Then RMLoad System:Modules.PThrTicker
+RMEnsure PThreadTicker 0.03 RMLoad <fheroes2$Dir>.PThrTicker
 
 | --- Sound ------------------------------------------------------------
 | Sound goes through SharedSoundBuffer, StreamManager and SharedSound

@@ -37,7 +37,7 @@ permissions:
 
 env:
   BUILD: build/prepare-toolchain.sh && build/build-deps.sh && build/build-fheroes2.sh unpack && build/package.sh && tests/present/run.sh
-  PACKAGES: "gettext python3-pil"
+  PACKAGES: "gettext"
 
 jobs:
   update:

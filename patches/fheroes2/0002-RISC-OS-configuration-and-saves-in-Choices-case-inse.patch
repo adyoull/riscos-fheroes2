@@ -16,7 +16,7 @@ Subject: [PATCH] RISC OS: configuration and saves in Choices, case-insensitive
  1 file changed, 21 insertions(+), 5 deletions(-)
 
 diff --git a/src/engine/system.cpp b/src/engine/system.cpp
-index bd8e6f5..c761c4d 100644
+index e3d7171..4ad027b 100644
 --- a/src/engine/system.cpp
 +++ b/src/engine/system.cpp
 @@ -38,7 +38,7 @@
@@ -28,7 +28,7 @@ index bd8e6f5..c761c4d 100644
  #include <algorithm>
  #endif
  
-@@ -76,7 +76,7 @@
+@@ -75,7 +75,7 @@
  
  namespace
  {
@@ -37,7 +37,7 @@ index bd8e6f5..c761c4d 100644
      std::string GetHomeDirectory( const std::string_view appName )
      {
  #if defined( TARGET_PS_VITA )
-@@ -325,6 +325,15 @@ void System::appendOSSpecificDirectories( std::vector<std::string> & directories
+@@ -322,6 +322,15 @@ void System::appendOSSpecificDirectories( std::vector<std::string> & directories
      if ( std::find( directories.begin(), directories.end(), path ) == directories.end() ) {
          directories.emplace_back( path );
      }
@@ -53,7 +53,7 @@ index bd8e6f5..c761c4d 100644
  #else
      (void)directories;
  #endif
-@@ -340,7 +349,10 @@ std::string System::GetConfigDirectory( const std::string_view appName )
+@@ -337,7 +346,10 @@ std::string System::GetConfigDirectory( const std::string_view appName )
      }
  
      std::string result = [&appName]() -> std::string {
@@ -65,7 +65,7 @@ index bd8e6f5..c761c4d 100644
          if ( const char * configEnv = getenv( "XDG_CONFIG_HOME" ); configEnv != nullptr ) {
              return concatPath( configEnv, appName );
          }
-@@ -372,7 +384,10 @@ std::string System::GetDataDirectory( const std::string_view appName )
+@@ -369,7 +381,10 @@ std::string System::GetDataDirectory( const std::string_view appName )
      }
  
      std::string result = [&appName]() -> std::string {
@@ -77,7 +77,7 @@ index bd8e6f5..c761c4d 100644
          if ( const char * dataEnv = getenv( "XDG_DATA_HOME" ); dataEnv != nullptr ) {
              return concatPath( dataEnv, appName );
          }
-@@ -453,7 +468,8 @@ bool System::IsDirectory( const std::string_view path )
+@@ -450,7 +465,8 @@ bool System::IsDirectory( const std::string_view path )
  
  bool System::GetCaseInsensitivePath( const std::string_view path, std::string & correctedPath )
  {

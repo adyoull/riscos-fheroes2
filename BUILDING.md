@@ -10,8 +10,8 @@ with `build-essential`, `autoconf`, `libtool`, `pkg-config`, `gettext`,
 `.riscos-deps` names the releases of the owner's other repositories:
 
 ```
-riscos-crossdev v1.8.2     the toolchain (GCCSDK GCC 10.2, UnixLib 5.0.3.3, static)
-riscos-mesa v20.3.5-17     the devkit: SDL2 with the RISC OS drivers, zlib
+riscos-crossdev v1.14      the toolchain (GCCSDK GCC 10.2, UnixLib 5.0.3.12, static)
+riscos-mesa v20.3.5-27     the devkit: SDL2 with the RISC OS drivers, zlib
 riscos-softmidi v0.5.0     the MIDI synthesiser (its library is midisynth) and the TimGM6mb SoundFont
 ```
 
@@ -21,14 +21,15 @@ what isn't there yet, and checks everything against
 
 | File | From |
 |---|---|
-| `fheroes2-1.1.17.tar.gz` | GitHub's archive of fheroes2's tag 1.1.17 |
+| `fheroes2-1.1.18.tar.gz` | GitHub's archive of fheroes2's tag 1.1.18 |
 | `SDL2_mixer-2.6.3.tar.gz` | SDL_mixer's GitHub release 2.6.3 |
 | `riscos-softmidi-0.5.0.tar.gz` | GitHub's archive of riscos-softmidi's tag v0.5.0 |
 | `SoftMIDI-0.5.0.zip` | riscos-softmidi's release zip (the SoundFont, `!SoftMIDI.SoundFont`, is TimGM6mb 1.3) |
-| `riscos-mesa-devkit-20.3.5-17.tgz` | riscos-mesa's release (only if `RISCOS_DEVKIT` isn't that version; unpacked into `devkit/`) |
+| `riscos-mesa-devkit-20.3.5-27.tgz` | riscos-mesa's release (only if `RISCOS_DEVKIT` isn't that version; unpacked into `devkit/`) |
 
-Outside the image, also put riscos-crossdev's
-`riscos-crossdev-toolchain-1.4-x86_64-linux.tar.xz` in `dl/`.
+Outside the image, `prepare-toolchain.sh` also downloads riscos-crossdev's
+prebuilt toolchain of that release
+(`riscos-crossdev-toolchain-1.14-x86_64-linux.tar.xz`) into `dl/`.
 `h2demo.zip` (the HoMM II demo) is only for testing by hand; it's never
 shipped.
 
@@ -44,7 +45,7 @@ build/package.sh               # checks, then dist/!fheroes2 and the zip
 In the image:
 
 ```sh
-docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/src ghcr.io/adyoull/riscos-crossdev:1.8.2 \
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/src ghcr.io/adyoull/riscos-crossdev:1.14 \
   sh -c 'build/prepare-toolchain.sh && build/build-deps.sh && build/build-fheroes2.sh unpack && build/package.sh'
 ```
 
@@ -61,11 +62,14 @@ existing tree (only what changed).
 - `riscos-build.yml` builds and checks every push in the image of the
   riscos-crossdev release in `.riscos-deps`, runs the host test of the
   present path, and keeps `dist/*.zip` on the run's page. It needs
-  `gettext` and `python3-pil` on top of the image (`PACKAGES`).
+  `gettext` on top of the image (`PACKAGES`); the image has had
+  `python3-pil` since riscos-crossdev 1.8.3.
 - `riscos-deps-update.yml` looks once a day for a newer release of what
   `.riscos-deps` names. If there is one, it moves the pin (and, through
   `ci/riscos-deps-hook.sh`, the checksums in `build/SHA256SUMS.txt`),
   builds with it, and opens a pull request saying whether that passed.
+  The hook moves the toolchain tarball's checksum with riscos-crossdev
+  too, for builds outside the image.
   Nothing is merged or released by itself: merge, test on a Pi, release.
 
 On GitHub, Settings > Actions > General needs "Workflow permissions: Read
@@ -73,7 +77,7 @@ and write" and "Allow GitHub Actions to create and approve pull requests".
 
 ## Releases
 
-Releases are made by hand as before (tag `v1.1.17-riscosN`, the release
+Releases are made by hand as before (tag `v1.1.18-riscosN`, the release
 folder, `gh release create`). Mark test builds as pre-releases: the
 workflows of repositories built on this one only see the release marked
 latest.
@@ -89,7 +93,7 @@ latest.
 Also worth running after changing code:
 
 - Alignment: RISC OS faults unaligned loads. Compile every file with
-  `-fsyntax-only -Wcast-align=strict` (0 warnings for 1.1.17), and run a
+  `-fsyntax-only -Wcast-align=strict` (0 warnings for 1.1.17; not rechecked for 1.1.18), and run a
   host build with `-fsanitize=alignment` through a game (see below).
 - `tests/mixer-midisynth/run.sh`: the SDL_mixer MIDI decoder on the host
   with ASan/UBSan.

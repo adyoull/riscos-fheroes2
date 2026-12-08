@@ -18,14 +18,31 @@ colour pointers, so the cursor is always drawn by the game (software
 emulation). The SDL driver hides the desktop pointer only while it is
 over the game window.
 ---
- src/engine/screen.cpp | 293 +++++++++++++++++++++++++++++++++++++++++-
- 1 file changed, 292 insertions(+), 1 deletion(-)
+ src/engine/screen.cpp | 303 +++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 302 insertions(+), 1 deletion(-)
 
 diff --git a/src/engine/screen.cpp b/src/engine/screen.cpp
-index 78fbc23..023f0bc 100644
+index ae9c06a..11ff7af 100644
 --- a/src/engine/screen.cpp
 +++ b/src/engine/screen.cpp
-@@ -533,8 +533,13 @@ namespace
+@@ -350,6 +350,16 @@ namespace
+             if ( surface->format->BitsPerPixel == 32 ) {
+                 _palette32Bit.resize( fheroes2::paletteSize );
+ 
++#if defined( __riscos__ )
++                // RISC OS: the window surface's format depends on the screen mode, so map
++                // every colour with SDL (only the formats below are handled otherwise).
++                for ( size_t i = 0; i < fheroes2::paletteSize; ++i ) {
++                    const fheroes2::RGB & value = currentRGBPalette[colorIds[i]];
++                    _palette32Bit[i] = SDL_MapRGBA( surface->format, value.r, value.g, value.b, 255 );
++                }
++                return;
++#endif
++
+                 if ( surface->format->Amask > 0 ) {
+                     if ( surface->format->format == SDL_PIXELFORMAT_RGBA32 ) {
+                         for ( size_t i = 0; i < fheroes2::paletteSize; ++i ) {
+@@ -548,8 +558,13 @@ namespace
              }
          }
  
@@ -37,10 +54,10 @@ index 78fbc23..023f0bc 100644
 +            // has only 3 colours), so the game always draws its own cursor.
 +            enable = true;
 +#endif
-             if ( enable == _emulation ) {
-                 return;
-             }
-@@ -573,6 +578,18 @@ namespace
+             const bool newState = enable || isSoftwareEmulationForced();
+ 
+             if ( newState == _emulation ) {
+@@ -590,6 +605,18 @@ namespace
  
          RenderCursor()
          {
@@ -59,7 +76,7 @@ index 78fbc23..023f0bc 100644
              _emulation = false;
  
              const int returnCode = SDL_ShowCursor( _show ? SDL_ENABLE : SDL_DISABLE );
-@@ -1039,6 +1056,7 @@ namespace
+@@ -1052,6 +1079,7 @@ namespace
              _isVSyncEnabled = enable;
  
              if ( _renderer == nullptr ) {
@@ -67,7 +84,7 @@ index 78fbc23..023f0bc 100644
                  return;
              }
  
-@@ -1088,6 +1106,16 @@ namespace
+@@ -1101,6 +1129,16 @@ namespace
  
          void clear() override
          {
@@ -84,7 +101,7 @@ index 78fbc23..023f0bc 100644
              if ( _texture != nullptr ) {
                  SDL_DestroyTexture( _texture );
                  _texture = nullptr;
-@@ -1120,6 +1148,10 @@ namespace
+@@ -1133,6 +1171,10 @@ namespace
  
          void render( const fheroes2::Display & display, const fheroes2::Rect & roi ) override
          {
@@ -95,7 +112,7 @@ index 78fbc23..023f0bc 100644
              if ( _surface == nullptr ) {
                  return;
              }
-@@ -1214,6 +1246,32 @@ namespace
+@@ -1229,6 +1271,32 @@ namespace
  
              _syncFullScreen();
  
@@ -128,7 +145,7 @@ index 78fbc23..023f0bc 100644
              bool isPaletteModeSupported = false;
  
              SDL_RendererInfo rendererInfo;
-@@ -1323,6 +1381,16 @@ namespace
+@@ -1338,6 +1406,16 @@ namespace
  
          void updatePalette( const std::vector<uint8_t> & colorIds ) override
          {
@@ -145,7 +162,7 @@ index 78fbc23..023f0bc 100644
              if ( _surface == nullptr || colorIds.size() != 256 )
                  return;
  
-@@ -1395,6 +1463,229 @@ namespace
+@@ -1410,6 +1488,229 @@ namespace
              return true;
          }
  
