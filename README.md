@@ -10,11 +10,11 @@ the application's `!Help`.
 ## How it's built
 
 - **Toolchain:** [riscos-crossdev](https://github.com/adyoull/riscos-crossdev)
-  1.14 (GCCSDK GCC 10.2, UnixLib 5.0.3.12, PThreadTicker 0.04; static
+  1.20 (GCCSDK GCC 10.2, UnixLib 5.0.3.18, PThreadTicker 0.04; static
   only). The versions are in `.riscos-deps`; GitHub builds every push in
   riscos-crossdev's container image, and opens a pull request when one of
   them makes a release (see BUILDING.md).
-- **SDL2:** the riscos-mesa devkit 20.3.5-27 (SDL 2.26 with the RISC OS video
+- **SDL2:** the riscos-mesa devkit 20.3.5-36 (SDL 2.32 with the RISC OS video
   and SharedSoundBuffer sound drivers), used as it is.
 - **SDL2_mixer 2.6.3**: WAV; Ogg Vorbis, MP3 and FLAC with its bundled
   decoders (stb_vorbis, dr_mp3, dr_flac); and MIDI through a new decoder
@@ -34,6 +34,7 @@ the application's `!Help`.
   | 0007 | `fheroes2$AudioRate` to choose the sound output rate |
   | 0008 | Log stalls (with a log): what held the game, and the heap's size |
   | 0009 | Lock-up watchdog (with a log): logs every 5 s while the game is stuck |
+  | 0010 | Directory listing with OS_GBPB, so maps are found on FAT32 (Fat32FS) drives |
 
 - The program is linked statically and converted to an Absolute (AIF)
   file with elf2aif, so `!SharedLibs` isn't needed.

@@ -12,6 +12,14 @@ IconSprites <fheroes2$Dir>.!Sprites
 | them inside this application, next to this file, or anywhere else and
 | *Set fheroes2$Data to that directory (e.g. in your !Boot).
 
+| --- Modules ----------------------------------------------------------
+| The program is a UnixLib program converted to Absolute (AIF): it needs
+| SharedUnixLibrary and ARMEABISupport, both from PackMan.
+RMEnsure SharedUnixLibrary 1.16 IfThere System:Modules.SharedULib Then RMLoad System:Modules.SharedULib
+RMEnsure SharedUnixLibrary 1.16 Error fheroes2 needs SharedUnixLibrary 1.16 or later. Install it with PackMan.
+RMEnsure ARMEABISupport 0 IfThere System:Modules.ARMEABISupport Then RMLoad System:Modules.ARMEABISupport
+RMEnsure ARMEABISupport 0 Error fheroes2 needs the ARMEABISupport module. Install it with PackMan.
+
 | --- Threads ----------------------------------------------------------
 | The game uses threads (UnixLib). PThreadTicker keeps them running while
 | the game waits for the desktop. Loaded from !System if there, else ours.

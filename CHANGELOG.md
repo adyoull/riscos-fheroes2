@@ -1,5 +1,21 @@
 # riscos-fheroes2 changes
 
+## 1.1.18-riscos14test
+
+- **Maps on a FAT32 drive** (André Timmermans): with the game on a
+  Fat32FS drive, "Standard Game" said there were no maps. UnixLib's
+  `readdir` lists nothing when a filing system's OS_GBPB 10 offsets don't
+  go up one entry at a time, as Fat32FS's evidently don't (the same
+  happens to !DOSBox). New patch 0010: on RISC OS the game reads
+  directories with OS_GBPB 10 itself. Reported to UnixLib as well.
+- **`!Run` loads SharedUnixLibrary 1.16 and ARMEABISupport** from
+  `System:Modules` if they aren't loaded, and stops with a message if
+  they aren't there (André, and David earlier). Without them the game
+  stopped with "SWI not known".
+- **riscos-crossdev 1.20** (toolchain with UnixLib 5.0.3.18) and the
+  **riscos-mesa 20.3.5-36** devkit (SDL 2.32.10, was 2.26), from the daily
+  dependency pull request.
+
 ## 1.1.18-riscos13test
 
 - **fheroes2 1.1.18** (was 1.1.17): new bundled maps, HP bars for

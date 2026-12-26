@@ -10,8 +10,8 @@ with `build-essential`, `autoconf`, `libtool`, `pkg-config`, `gettext`,
 `.riscos-deps` names the releases of the owner's other repositories:
 
 ```
-riscos-crossdev v1.14      the toolchain (GCCSDK GCC 10.2, UnixLib 5.0.3.12, static)
-riscos-mesa v20.3.5-27     the devkit: SDL2 with the RISC OS drivers, zlib
+riscos-crossdev v1.20      the toolchain (GCCSDK GCC 10.2, UnixLib 5.0.3.18, static)
+riscos-mesa v20.3.5-36     the devkit: SDL2 with the RISC OS drivers, zlib
 riscos-softmidi v0.5.0     the MIDI synthesiser (its library is midisynth) and the TimGM6mb SoundFont
 ```
 
@@ -25,11 +25,11 @@ what isn't there yet, and checks everything against
 | `SDL2_mixer-2.6.3.tar.gz` | SDL_mixer's GitHub release 2.6.3 |
 | `riscos-softmidi-0.5.0.tar.gz` | GitHub's archive of riscos-softmidi's tag v0.5.0 |
 | `SoftMIDI-0.5.0.zip` | riscos-softmidi's release zip (the SoundFont, `!SoftMIDI.SoundFont`, is TimGM6mb 1.3) |
-| `riscos-mesa-devkit-20.3.5-27.tgz` | riscos-mesa's release (only if `RISCOS_DEVKIT` isn't that version; unpacked into `devkit/`) |
+| `riscos-mesa-devkit-20.3.5-36.tgz` | riscos-mesa's release (only if `RISCOS_DEVKIT` isn't that version; unpacked into `devkit/`) |
 
 Outside the image, `prepare-toolchain.sh` also downloads riscos-crossdev's
 prebuilt toolchain of that release
-(`riscos-crossdev-toolchain-1.14-x86_64-linux.tar.xz`) into `dl/`.
+(`riscos-crossdev-toolchain-1.20-x86_64-linux.tar.xz`) into `dl/`.
 `h2demo.zip` (the HoMM II demo) is only for testing by hand; it's never
 shipped.
 
@@ -45,7 +45,7 @@ build/package.sh               # checks, then dist/!fheroes2 and the zip
 In the image:
 
 ```sh
-docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/src ghcr.io/adyoull/riscos-crossdev:1.14 \
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/src ghcr.io/adyoull/riscos-crossdev:1.20 \
   sh -c 'build/prepare-toolchain.sh && build/build-deps.sh && build/build-fheroes2.sh unpack && build/package.sh'
 ```
 
