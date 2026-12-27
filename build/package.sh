@@ -14,14 +14,16 @@ APP=$DIST/'!fheroes2'
 [ -x "$ELF" ] || die "build first (build/build-fheroes2.sh)"
 
 # Checks.
-FH2_TREE=$TREE "$RFH_ROOT/tools/check-unixlib.sh" "$ELF"
+block=$(FH2_TREE=$TREE "$RFH_ROOT/tools/check-unixlib.sh" "$ELF" | tee /dev/stderr | sed -n 's/.*claims the \([0-9]*\)-byte.*/\1/p')
+[ -n "$block" ] || die "UnixLib's pthread ticker block check failed"
 python3 "$RFH_ROOT/tools/check-stack-probes.py" "$ELF" "$TARGET-objdump" | tail -1 | tee /dev/stderr | grep -q ' 0 without stack probes' \
   || die "functions with big stack frames and no probes"
 if strings -a "$ELF" | grep -E -i 'claude|/home/' >/dev/null; then die "build paths or names in the binary"; fi
 # In the riscos-crossdev image (or with RCD_DIR set): its checks too (static,
 # stack probes, FPU level, UnixLib).
 if [ -n "${RCD_DIR:-}" ]; then
-  "$RCD_DIR/checks/check-all.sh" "$ELF" || die "riscos-crossdev's checks failed"
+  # Its UnixLib check expects 640 bytes; UnixLib 5.0.3.19 and later claim 800.
+  TICKER_BLOCK=${TICKER_BLOCK:-$block} "$RCD_DIR/checks/check-all.sh" "$ELF" || die "riscos-crossdev's checks failed"
 fi
 
 rm -rf "$APP"

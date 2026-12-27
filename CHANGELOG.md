@@ -1,5 +1,25 @@
 # riscos-fheroes2 changes
 
+## 1.1.18-riscos15test
+
+- **riscos14test couldn't find the game's data on any drive** ("No AGG data
+  files found"; André Timmermans). Its new directory listing (patch 0010)
+  gave names in RISC OS form (`HEROES2/AGG`) instead of UnixLib's
+  (`HEROES2.AGG`): `__unixify_std` leaves a single leaf as it is. Patch 0010
+  now converts each name with UnixLib's own character table, as its
+  `readdir` does. Checked by running the listing with the real UnixLib
+  (5.0.3.18 and 5.0.3.20-rc1) in an ARM emulator against a fake filing
+  system that numbers entries as FileCore does and in sevens.
+- If that listing fails or finds nothing, UnixLib's `readdir` is tried as
+  before. With the log on, each listing is logged with its OS_GBPB counts
+  and offsets, so a filing system's behaviour shows in the log.
+- **UnixLib 5.0.3.20-rc1**, put over the toolchain's 5.0.3.18 (a test
+  build only): its `readdir` follows Fat32FS's offsets (P189, from the
+  fheroes2 report), so the fallback works on FAT32 drives too. Its
+  pthread ticker block is 800 bytes (since 5.0.3.19);
+  `tools/check-unixlib.sh` accepts 640 or 800 as long as both sides agree,
+  and package.sh tells riscos-crossdev's check the size.
+
 ## 1.1.18-riscos14test
 
 - **Maps on a FAT32 drive** (André Timmermans): with the game on a

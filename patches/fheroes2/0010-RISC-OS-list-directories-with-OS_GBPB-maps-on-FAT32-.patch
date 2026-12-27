@@ -3,19 +3,22 @@ From: Andrew Youll <adyoull@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 18:40:14 +0000
 Subject: [PATCH] RISC OS: list directories with OS_GBPB (maps on FAT32 drives)
 
-UnixLib's readdir lists nothing when a filing system's OS_GBPB 10
-offsets don't go up one entry at a time, which Fat32FS's don't: with
-the game on a FAT32 drive, "standard game" found no maps. On RISC OS,
-ListFiles now reads the directory with OS_GBPB 10 itself
-(RiscOS::listFiles) and converts the names with __unixify_std.
+UnixLib's readdir (before 5.0.3.20) lists nothing when a filing
+system's OS_GBPB 10 offsets don't go up one entry at a time, which
+Fat32FS's don't: with the game on a FAT32 drive, "standard game" found
+no maps. On RISC OS, ListFiles now reads the directory with OS_GBPB 10
+itself (RiscOS::listFiles), converting names with UnixLib's own
+character table as its readdir does ('/' -> '.'). If that fails or
+finds nothing, UnixLib's readdir is tried as before. With a log, each
+listing is logged with its OS_GBPB counts and offsets.
 ---
- src/engine/dir.cpp    | 21 +++++++++++++++
- src/engine/riscos.cpp | 61 +++++++++++++++++++++++++++++++++++++++++++
- src/engine/riscos.h   |  9 +++++++
- 3 files changed, 91 insertions(+)
+ src/engine/dir.cpp    | 25 ++++++++++++++-
+ src/engine/riscos.cpp | 75 +++++++++++++++++++++++++++++++++++++++++++
+ src/engine/riscos.h   |  9 ++++++
+ 3 files changed, 108 insertions(+), 1 deletion(-)
 
 diff --git a/src/engine/dir.cpp b/src/engine/dir.cpp
-index 27337dc..3b54c30 100644
+index 27337dc..acd765b 100644
 --- a/src/engine/dir.cpp
 +++ b/src/engine/dir.cpp
 @@ -40,6 +40,12 @@
@@ -31,30 +34,34 @@ index 27337dc..3b54c30 100644
  namespace
  {
      template <typename F>
-@@ -130,6 +136,21 @@ namespace
+@@ -130,7 +136,24 @@ namespace
  
              files.emplace_back( System::concatPath( path, entry.d_name ) );
          }
+-#else
 +#elif defined( __riscos__ )
 +        // RISC OS: read the directory with OS_GBPB, as UnixLib's readdir (and so
 +        // std::filesystem) lists nothing on some filing systems, such as Fat32FS.
++        // If that fails or finds nothing, UnixLib's readdir is tried as well (below).
 +        std::vector<std::string> names;
-+        if ( !RiscOS::listFiles( correctedPath, names ) ) {
-+            return;
-+        }
++        if ( RiscOS::listFiles( correctedPath, names ) && !names.empty() ) {
++            for ( const std::string & name : names ) {
++                if ( !nameFilter( name, needExactMatch, filter, strCmp ) ) {
++                    continue;
++                }
 +
-+        for ( const std::string & name : names ) {
-+            if ( !nameFilter( name, needExactMatch, filter, strCmp ) ) {
-+                continue;
++                files.emplace_back( System::concatPath( path, name ) );
 +            }
 +
-+            files.emplace_back( System::concatPath( path, name ) );
++            return;
 +        }
- #else
++#endif
++#if !defined( TARGET_PS_VITA )
          std::error_code ec;
  
+         // Using the non-throwing overload
 diff --git a/src/engine/riscos.cpp b/src/engine/riscos.cpp
-index de287c1..f821e3d 100644
+index de287c1..c27a730 100644
 --- a/src/engine/riscos.cpp
 +++ b/src/engine/riscos.cpp
 @@ -48,6 +48,7 @@
@@ -65,26 +72,36 @@ index de287c1..f821e3d 100644
  
  #include "logging.h"
  
-@@ -58,6 +59,66 @@
+@@ -58,6 +59,80 @@
  const char * const __dynamic_da_name = "fheroes2 Heap";
  int __dynamic_da_max_size = 512 * 1024 * 1024;
  
++// UnixLib's table for RISC OS <-> Unix file name characters ('/' <-> '.', '?' <-> '#'),
++// as its readdir uses it (libunixlib/common/riscosify.c).
++extern "C" const char __filename_char_map[256];
++
 +bool RiscOS::listFiles( const std::string & directory, std::vector<std::string> & names )
 +{
 +    char roName[1024];
 +    if ( __riscosify_std( directory.c_str(), 0, roName, sizeof( roName ), nullptr ) == nullptr ) {
++        ERROR_LOG( "Can't make a RISC OS name for the directory " << directory )
 +        return false;
 +    }
++
++    const bool convert = ( __get_riscosify_control() & __RISCOSIFY_NO_PROCESS ) == 0;
 +
 +    // OS_GBPB 10 records, each word-aligned: load address, exec address, length,
 +    // attributes, object type (1 file, 2 directory, 3 image file), then the name.
 +    std::vector<uint32_t> buffer( 2048 );
 +    const int bufferSize = static_cast<int>( buffer.size() * sizeof( uint32_t ) );
 +
++    const size_t before = names.size();
 +    int offset = 0;
++    int calls = 0;
++    std::string trace;
 +    // A filing system may return no entries in a call without having finished (PRM 2-70),
 +    // but stop if one never finishes.
-+    for ( int calls = 0; offset != -1 && calls < 100000; ++calls ) {
++    for ( ; offset != -1 && calls < 100000; ++calls ) {
 +        _kernel_swi_regs regs;
 +        regs.r[0] = 10;
 +        regs.r[1] = reinterpret_cast<int>( roName );
@@ -93,37 +110,41 @@ index de287c1..f821e3d 100644
 +        regs.r[4] = offset;
 +        regs.r[5] = bufferSize;
 +        regs.r[6] = 0; // all names
-+        if ( _kernel_swi( 0x0C /* OS_GBPB */, &regs, &regs ) != nullptr ) {
++        if ( const _kernel_oserror * error = _kernel_swi( 0x0C /* OS_GBPB */, &regs, &regs ); error != nullptr ) {
++            ERROR_LOG( "Can't read the directory " << roName << " (OS_GBPB 10 from " << offset << "): " << error->errmess )
 +            return false;
++        }
++
++        if ( calls < 8 ) {
++            trace += ' ' + std::to_string( regs.r[3] ) + '/' + std::to_string( regs.r[4] );
 +        }
 +
 +        const char * record = reinterpret_cast<const char *>( buffer.data() );
 +        const char * const end = record + bufferSize;
 +        for ( int i = 0; i < regs.r[3] && record + 21 <= end; ++i ) {
-+            const uint32_t * words = reinterpret_cast<const uint32_t *>( record );
++            uint32_t objectType;
++            memcpy( &objectType, record + 16, sizeof( objectType ) );
 +            const char * leaf = record + 20;
 +            const size_t length = strnlen( leaf, static_cast<size_t>( end - leaf ) );
 +
-+            if ( words[4] == 1 || words[4] == 3 ) {
-+                char unixName[256];
-+                if ( length < 200 && __unixify_std( leaf, unixName, sizeof( unixName ), __RISCOSIFY_FILETYPE_NOTSPECIFIED ) != nullptr ) {
-+                    names.emplace_back( unixName );
-+                }
-+                else {
-+                    std::string name( leaf, length );
++            if ( objectType == 1 || objectType == 3 ) {
++                std::string name( leaf, length );
++                if ( convert ) {
 +                    for ( char & c : name ) {
-+                        if ( c == '/' ) {
-+                            c = '.';
-+                        }
++                        c = __filename_char_map[static_cast<unsigned char>( c )];
 +                    }
-+                    names.emplace_back( std::move( name ) );
 +                }
++                names.emplace_back( std::move( name ) );
 +            }
 +
 +            record += ( 20 + length + 1 + 3 ) & ~static_cast<size_t>( 3 );
 +        }
 +
 +        offset = regs.r[4];
++    }
++
++    if ( Stall::enabled() ) {
++        VERBOSE_LOG( "Directory " << roName << ": " << names.size() - before << " files in " << calls << " calls (read/next:" << trace << ")" )
 +    }
 +
 +    return true;
